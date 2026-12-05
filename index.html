@@ -75,25 +75,22 @@ p{margin:0}
 .hero h1 .ln{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.12em;margin-bottom:-.12em}
 .hero h1 .ch{display:inline-block}
 
-/* page-load intro: Formula 1 start lights, then the screen launches away (first visit per session) */
+/* page-load intro (only shown while html.intro-on) */
 .intro{display:none}
 html.intro-on{overflow:hidden}
-html.intro-on .intro{display:grid;place-items:center;position:fixed;inset:0;z-index:100;background:#0B0B0C;color:#F2F3F5;text-align:center;cursor:pointer}
-.intro::after{content:"";position:absolute;top:0;bottom:0;right:-24px;width:24px;background:conic-gradient(#F2F3F5 25%,#0B0B0C 0 50%,#F2F3F5 0 75%,#0B0B0C 0) 0 0/12px 12px}
-.gantry{display:flex;gap:clamp(8px,1.6vw,16px);padding:clamp(10px,1.6vw,16px);border-radius:14px;background:#151517;border:1px solid #232327}
-.gantry .unit{display:grid;gap:clamp(6px,1.1vw,10px);padding:clamp(6px,1vw,10px);border-radius:10px;background:#0E0E10}
-.gantry .lamp{width:clamp(26px,4.2vw,46px);aspect-ratio:1;border-radius:50%;background:#2A1213;box-shadow:inset 0 2px 4px rgba(0,0,0,.6);transition:background .06s}
-.gantry .unit.on .lamp{background:#FF2A1F;box-shadow:0 0 18px 2px rgba(255,42,31,.55),inset 0 -3px 6px rgba(120,0,0,.35)}
-.intro .who{margin-top:36px;font:700 clamp(22px,3vw,34px)/1.1 var(--head);letter-spacing:-.03em}
-.intro .who span{font-weight:300}
-.intro .cap{margin-top:10px;font:500 13px var(--body);color:#8C8F98;letter-spacing:.02em}
-.intro .skip{position:absolute;bottom:28px;left:0;right:0;font:500 12px var(--body);color:#5E616A}
+html.intro-on .intro{display:grid;place-items:center;position:fixed;inset:0;z-index:100;background:var(--bg);text-align:center}
+.intro .nm{display:flex;justify-content:center;overflow:hidden;padding-bottom:.08em;font:700 clamp(34px,7vw,88px)/1.1 var(--head);letter-spacing:-.03em;color:var(--ink)}
+.intro .nm span{display:inline-block;white-space:pre;transform:translateY(110%)}
+.intro .bar{width:min(240px,50vw);height:2px;margin:22px auto 0;background:var(--line);overflow:hidden}
+.intro .bar i{display:block;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 50%}
+.intro .tag{margin-top:16px;overflow:hidden;font:500 13px var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.intro .tag span{display:inline-block;transform:translateY(110%)}
 .hero .sub{margin-top:20px;font-size:clamp(17px,1.4vw,22px);color:var(--muted);max-width:52ch}
 .hero .sub b{font-weight:600}
 .k1{color:var(--c1)}.k2{color:var(--c2)}.k3{color:var(--c3)}.k4{color:var(--c4)}
 .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
 .social{display:flex;align-items:center;gap:10px;margin-top:28px}
-.social .lbl{font-size:13px;font-weight:500;color:var(--muted);margin-right:6px}
+.social .lbl{display:inline-flex;align-items:center;height:44px;margin:0 6px 0 0;font:500 13px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .social a{--brand:var(--ink);width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;box-shadow:0 1px 2px rgba(17,18,20,.06);transition:translate .2s,background .2s,border-color .2s,color .2s,box-shadow .2s}
 .social a svg{width:19px;height:19px;fill:currentColor}
 .social a:hover{translate:0 -3px;background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 10px 20px -10px var(--brand)}
@@ -352,6 +349,8 @@ main#top{padding-top:0}
 :root[data-theme="dark"]{--accent:#6E8BFF}
 /* soft fade behind the floating nav, so content melts away under it instead of being cut */
 header.nav::before{content:"";position:absolute;left:0;right:0;top:calc(-16px - env(safe-area-inset-top,0px));height:calc(100% + 16px + env(safe-area-inset-top,0px) + 28px);background:linear-gradient(var(--bg) 62%,color-mix(in srgb,var(--bg) 0%,transparent));pointer-events:none;z-index:-1}
+.edu-link{color:var(--ink);font-weight:500;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ink) 30%,transparent);text-underline-offset:3px;transition:color .2s,text-decoration-color .2s}
+.edu-link:hover{color:var(--accent);text-decoration-color:currentColor}
 .theme-btn .sun{display:none}
 :root[data-theme="dark"] .theme-btn .sun{display:block}
 :root[data-theme="dark"] .theme-btn .moon{display:none}
@@ -366,7 +365,7 @@ setTimeout(function(){if(!window.gsap)document.documentElement.classList.remove(
 </script>
 </head>
 <body>
-<div class="intro" aria-hidden="true"><div><div class="gantry"><div class="unit"><i class="lamp"></i><i class="lamp"></i></div><div class="unit"><i class="lamp"></i><i class="lamp"></i></div><div class="unit"><i class="lamp"></i><i class="lamp"></i></div><div class="unit"><i class="lamp"></i><i class="lamp"></i></div><div class="unit"><i class="lamp"></i><i class="lamp"></i></div></div><p class="who"><span>Bhavesh</span> Udhani</p><p class="cap">Product designer</p></div><p class="skip">Click anywhere to skip</p></div>
+<div class="intro" aria-hidden="true"><div><div class="nm"><span>B</span><span>h</span><span>a</span><span>v</span><span>e</span><span>s</span><span>h</span><span> </span><span>U</span><span>d</span><span>h</span><span>a</span><span>n</span><span>i</span></div><div class="bar"><i></i></div><div class="tag"><span>Product Designer</span></div></div></div>
 <div class="progress" aria-hidden="true"></div>
 
 <header class="nav">
@@ -417,13 +416,13 @@ setTimeout(function(){if(!window.gsap)document.documentElement.classList.remove(
       <div class="about">
         <div class="card">
           <h3>My Bio</h3>
-          <p>I'm a product designer with 4 years of experience across enterprise, fintech, edtech and AI products. I started out supporting Amazon sellers in customer care, which taught me to listen for the real problem behind a request. Today I do UX research, interaction design, prototyping and design systems, and I use Claude-assisted development to turn my web designs into working experiences.</p>
+          <p>I'm a Product Designer with 4 years of experience working across enterprise, fintech, edtech, and AI products. I began my career in customer support, helping Amazon sellers, where I learned the importance of listening, understanding user needs, and looking beyond the surface to identify the real problem. Today, I bring that perspective into my design work, combining UX research, interaction design, prototyping, and design systems to create meaningful user experiences.</p>
         </div>
         <div class="about-row">
           <div class="card">
             <h3>Education</h3>
             <div class="edu">
-              <div class="edu-item"><h4>BITSOM (with Masai)</h4><span class="d">AI Product Management · Capstone: Paisa Pakka</span><span class="y">2026</span></div>
+              <div class="edu-item"><h4>BITSOM (with Masai)</h4><span class="d">AI Product Management · Capstone: <a class="edu-link" href="https://www.behance.net/gallery/258519339/Paisa-Pakka-Money-Sorted-Mind-at-ease" data-case="258519339" title="Open the Paisa Pakka case study">Paisa Pakka ↗</a></span><span class="y">2026</span></div>
               <div class="edu-item"><h4>Mantra Academy, Bengaluru</h4><span class="d">Diploma in Transportation Design &amp; Research</span><span class="y">2017 – 2018</span></div>
               <div class="edu-item"><h4>Poornima Group of Institutions, Jaipur</h4><span class="d">B.Tech in Mechanical Engineering</span><span class="y">2013 – 2018</span></div>
             </div>
@@ -831,16 +830,15 @@ document.querySelectorAll('.copy').forEach(function(b){
     }
     split(h1);h1.querySelectorAll('.lt').forEach(split);split(document.getElementById('role'));
 
-    // page-load intro: five red lights come on one by one, go out together, and the screen launches away
+    // page-load intro: name rises, line fills, screen wipes up
     var intro=gsap.timeline();
     if(root.classList.contains('intro-on')){
-      var units=gsap.utils.toArray('.gantry .unit'), introEl=document.querySelector('.intro');
-      intro.from('.gantry',{y:16,opacity:0,duration:.5,ease:'power3.out'})
-        .from('.intro .who, .intro .cap',{y:12,opacity:0,duration:.5,stagger:.08,ease:'power3.out'},'-=.3');
-      units.forEach(function(u,i){intro.add(function(){u.classList.add('on');},'+='+(i?0.42:0.15));});
-      intro.add(function(){units.forEach(function(u){u.classList.remove('on');});},'+='+(.55+Math.random()*.35))
-        .to('.intro',{xPercent:-104,duration:.65,ease:'power4.in',onComplete:function(){root.classList.remove('intro-on');gsap.set('.intro',{clearProps:'all'});}},'+=.12');
-      introEl.addEventListener('click',function(){if(master)master.seek(intro.duration()-.05,false);});
+      intro.fromTo('.intro .nm span',{y:0,yPercent:110},{yPercent:0,duration:.6,stagger:.025,ease:'power4.out'})
+        .fromTo('.intro .bar i',{scaleX:0},{scaleX:1,duration:.6,ease:'power2.inOut'},'-=.25')
+        .fromTo('.intro .tag span',{y:0,yPercent:110},{yPercent:0,duration:.45,ease:'power3.out'},'<')
+        .to('.intro .nm span',{yPercent:-110,duration:.4,stagger:.015,ease:'power3.in'},'+=.15')
+        .to('.intro .bar, .intro .tag',{opacity:0,duration:.25},'<')
+        .to('.intro',{yPercent:-100,duration:.75,ease:'power4.inOut',onComplete:function(){root.classList.remove('intro-on');gsap.set('.intro',{clearProps:'all'});}},'-=.1');
     }
 
     // hero entrance
@@ -884,7 +882,7 @@ document.querySelectorAll('.copy').forEach(function(b){
     });
 
     // cards stagger in, in groups
-    gsap.from('.more-head',{y:30,opacity:0,duration:.8,ease:ease,scrollTrigger:{trigger:'.more-head',start:'top 88%'}});
+    gsap.from('.more-cta',{y:20,opacity:0,duration:.6,ease:ease,scrollTrigger:{trigger:'.more-cta',start:'top 92%'}});
     ScrollTrigger.batch('.about .card, .exp .card, .proj, .g, .cgrid .card, .cform',{
       start:'top 88%',once:true,
       onEnter:function(els){gsap.from(els,{y:50,opacity:0,duration:.8,ease:ease,stagger:.12,clearProps:'transform,opacity'});}
