@@ -104,9 +104,12 @@ html.intro-on .intro{display:grid;place-items:center;position:fixed;inset:0;z-in
 .arch{position:absolute;inset:0;overflow:hidden;border-radius:0 22px 22px 0;
   background:linear-gradient(90deg,rgba(240,241,244,0) 0%,#F1F2F5 45%,#EDEFF2 100%)}
 .arch img{width:100%;height:100%;object-fit:cover;object-position:50% 38%;display:block;mix-blend-mode:multiply}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .arch{background:#EDEFF2;border-radius:22px}:root:not([data-theme="light"]) .arch img{mix-blend-mode:normal}}
-:root[data-theme="dark"] .arch{background:#EDEFF2;border-radius:22px}
-:root[data-theme="dark"] .arch img{mix-blend-mode:normal}
+.arch .ph-dark{display:none;position:absolute;inset:0;mix-blend-mode:normal}
+/* dark: a cut-out portrait on #303030, blending into the page from the left */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .arch{background:linear-gradient(90deg,#0F1012 0%,#1E1E1F 18%,#2B2B2B 36%,#303030 52%,#303030 100%)}:root:not([data-theme="light"]) .arch .ph-light{visibility:hidden}:root:not([data-theme="light"]) .arch .ph-dark{display:block}}
+:root[data-theme="dark"] .arch{background:linear-gradient(90deg,#0F1012 0%,#1E1E1F 18%,#2B2B2B 36%,#303030 52%,#303030 100%)}
+:root[data-theme="dark"] .arch .ph-light{visibility:hidden}
+:root[data-theme="dark"] .arch .ph-dark{display:block}
 .badge{position:absolute;left:18px;bottom:18px;right:18px;background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:12px 16px;display:flex;gap:12px;align-items:center;text-align:left;}
 .badge i{width:10px;height:10px;border-radius:50%;background:var(--c1);flex:none}
 .badge b{font:600 14px var(--head);display:block}
@@ -295,16 +298,26 @@ html.cv-open{overflow:hidden}
 .cv-page{border-radius:10px;overflow:hidden;background:var(--band);box-shadow:var(--shadow)}
 .cv-page img{display:block;width:100%;height:100%;object-fit:cover}
 .cv-img.loading::after{content:"Loading case study…";position:absolute;top:24px;left:50%;transform:translateX(-50%);font-size:14px;color:var(--muted)}
-
-/* prototype size switch and Figma UI toggle */
-.cv-fit{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-.cv-fit[hidden],.cv-ui[hidden]{display:none!important}
-.cv-fit button{height:30px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:var(--muted);font:500 13px var(--body);cursor:pointer;white-space:nowrap;transition:background-color .2s,color .2s}
-.cv-fit button:hover{color:var(--ink)}
-.cv-fit button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.cv-ui{cursor:pointer;font:500 14px var(--body);white-space:nowrap}
-.cv-ui[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-@media (max-width:700px){.cv-fit button{padding:0 8px;font-size:12px}}
+/* view options menu (Figma-style) and flows toggle */
+.cv-view{position:relative;display:inline-flex}
+.cv-view[hidden],.cv-flows[hidden],.cv-menu[hidden]{display:none!important}
+.cv-view{gap:8px}
+.cv-ui-btn{width:38px;padding:0;justify-content:center;cursor:pointer}
+.cv-ui-btn svg{width:18px;height:18px}
+.cv-ui-btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cv-view-btn{width:38px;padding:0;justify-content:center;cursor:pointer}
+.cv-view-btn svg{width:18px;height:18px}
+.cv-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:252px;padding:6px;border-radius:12px;background:#1e1e1e;color:#eee;box-shadow:0 12px 32px -8px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.08)}
+.cv-menu .cv-mh{margin:6px 10px 4px;font:500 12px var(--body);color:#9a9a9a}
+.cv-menu hr{border:0;border-top:1px solid rgba(255,255,255,.1);margin:6px 0}
+.cv-menu button{display:flex;align-items:center;gap:10px;width:100%;height:34px;padding:0 10px 0 6px;border:0;border-radius:7px;background:transparent;color:inherit;font:500 13px var(--body);text-align:left;cursor:pointer}
+.cv-menu button:hover,.cv-menu button:focus-visible{background:#0d99ff;color:#fff;outline:none}
+.cv-menu button svg{width:17px;height:17px;flex:none}
+.cv-menu .ck{width:14px;font-style:normal;font-size:12px;visibility:hidden}
+.cv-menu button[aria-checked="true"] .ck{visibility:visible}
+.cv-flows{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font:500 14px var(--body);white-space:nowrap}
+.cv-flows svg{width:15px;height:15px}
+@media (max-width:700px){.cv-flows span{display:none}.cv-menu{right:-40px}}
 .cv-frame{width:100%;height:100%;min-height:520px;border:0;border-radius:12px;background:var(--band)}
 .cv-body.is-frame{padding:clamp(8px,1.4vw,18px);display:flex}
 .cv-foot{max-width:1000px;margin:28px auto 8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:14px}
@@ -322,6 +335,18 @@ html.cv-open{overflow:hidden}
 .cv-fs{cursor:pointer;font:600 14px var(--body)}
 .cv-fs svg{width:15px;height:15px}
 .cv-frame:fullscreen{border-radius:0;background:#1e1e1e}
+/* full-screen prototype with faint floating icons (top-right) */
+.cv-stage:fullscreen{position:relative;background:#111;padding:0;display:flex}
+.cv-stage:fullscreen .cv-frame{min-height:0;height:100%;width:100%;border-radius:0;border:0}
+.cv-float{position:absolute;top:16px;right:16px;z-index:5;display:flex;align-items:center;gap:6px;padding:4px;border-radius:12px;background:rgba(30,30,30,.72);border:1px solid rgba(255,255,255,.12);opacity:.35;transition:opacity .25s}
+.cv-float:hover,.cv-float:focus-within{opacity:1}
+.cv-float .cv-ext{height:34px;min-width:34px;background:transparent;border-color:transparent;color:#eee}
+.cv-float .cv-ext:hover{background:rgba(255,255,255,.12)}
+.cv-float .cv-ui-btn[aria-pressed="true"]{background:#eee;color:#111}
+.cv-float .cv-flows span{display:none}
+.cv-float .cv-fs-exit{width:34px;padding:0;justify-content:center;display:inline-flex;align-items:center;cursor:pointer}
+.cv-float .cv-fs-exit svg{width:17px;height:17px}
+.cv-float .cv-view{gap:2px}
 .cv-panel:fullscreen{width:100%;height:100%;max-height:none;border-radius:0;border:0;transform:none}
 .cv-head .tg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:700px){.cv-head{flex-wrap:wrap;row-gap:10px}.cv-head .t{flex:1 1 100%}.cv-head .acts{width:100%;justify-content:flex-end;gap:6px}.cv-fs span,.cv-fig span{display:none}.cv-ext{padding:8px 10px}}
@@ -414,7 +439,7 @@ setTimeout(function(){if(!window.gsap)document.documentElement.classList.remove(
         </div>
       </div>
       <div class="photo">
-        <div class="arch"><img src="bhavesh-photo.jpg" alt="Portrait of Bhavesh Udhani" width="1023" height="1535" fetchpriority="high"></div>
+        <div class="arch"><img class="ph-light" src="bhavesh-photo.jpg" alt="Portrait of Bhavesh Udhani" width="1023" height="1535" fetchpriority="high"><img class="ph-dark" src="bhavesh-photo-dark.webp" alt="" width="1023" height="1537"></div>
         <div class="badge"><i></i><div><b>Open to product design roles</b><span>Jaipur, India · 4 years experience</span></div></div>
       </div>
     </section>
@@ -573,8 +598,16 @@ setTimeout(function(){if(!window.gsap)document.documentElement.classList.remove(
       <div class="t"><h2 id="cv-title">Case study</h2><div class="tg" id="cv-tag"></div></div>
       <div class="acts">
         <button class="cv-ext cv-fs" type="button" id="cv-fs" hidden title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg><span>Full screen</span></button>
-        <div class="cv-fit" id="cv-fit" role="group" aria-label="Prototype size" hidden><button type="button" data-s="contain" title="Fit the whole screen in the window">Fit screen</button><button type="button" data-s="scale-down-width" title="Fit the width, scroll for the rest">Fit width</button><button type="button" data-s="min-zoom" title="Show at actual size">100%</button></div>
-        <button class="cv-ext cv-ui" type="button" id="cv-ui" aria-pressed="false" hidden title="Hide Figma's toolbar and footer">Hide UI</button>
+        <div class="cv-view" id="cv-view" hidden><button class="cv-ext cv-view-btn" type="button" id="cv-view-btn" aria-haspopup="true" aria-expanded="false" title="View options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v14M21 5v14M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3"/></svg></button>
+          <div class="cv-menu" id="cv-menu" role="menu" hidden>
+            <p class="cv-mh">Recommended</p>
+            <button type="button" role="menuitemradio" data-m="actual"><i class="ck">✓</i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 10v5M7 10h1M15 10v5M14 10h1M11.5 11v.01M11.5 14v.01"/></svg><span>Actual size (100%)</span></button>
+            <button type="button" role="menuitemradio" data-m="responsive"><i class="ck">✓</i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M9 10l-2 2 2 2M15 10l2 2-2 2"/></svg><span>Responsive</span></button>
+            <hr><p class="cv-mh">Other scaling options</p>
+            <button type="button" role="menuitemradio" data-m="fit-width"><i class="ck">✓</i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v14M21 5v14M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3"/></svg><span>Fit width</span></button>
+            <button type="button" role="menuitemradio" data-m="contain"><i class="ck">✓</i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 7v10M7 12h10M10 9l2-2 2 2M10 15l2 2 2-2M9 10l-2 2 2 2M15 10l2 2-2 2"/></svg><span>Fit width and height</span></button>
+          </div></div>
+        <button class="cv-ext cv-flows" type="button" id="cv-flows" aria-pressed="true" hidden title="Open or close Figma's flows panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg><span>Hide flows</span></button>
         <a class="cv-ext cv-fig" id="cv-fig" href="#" target="_blank" rel="noopener" hidden title="Open in Figma"><span>Open in Figma</span> ↗</a>
         <a class="cv-ext cv-app" id="cv-app" href="#" target="_blank" rel="noopener" hidden>Try the app ↗</a>
         <button class="cv-ext cv-toggle" type="button" id="cv-toggle" hidden>View prototype</button>
@@ -687,34 +720,67 @@ document.querySelectorAll('.copy').forEach(function(b){
   function setScroll(v){body.style.scrollBehavior='auto';body.scrollTop=v;body.style.scrollBehavior='';}
   function item(n,label,fn){var b=document.createElement('button');b.type='button';b.innerHTML='<b>'+pad(n)+'</b><span></span>';b.lastChild.textContent=label;if(fn)b.addEventListener('click',fn);var li=document.createElement('li');li.appendChild(b);idx.appendChild(li);return b;}
   /* Figma links: an embed that keeps Figma's own toolbar, and the full prototype for "Open in Figma" */
-  /* prototype size and Figma UI, chosen by the visitor and remembered */
-  var figOpts={scale:'contain',hide:false};
-  try{var fo=JSON.parse(localStorage.getItem('figOpts')||'{}');if(fo.scale)figOpts.scale=fo.scale;figOpts.hide=!!fo.hide;}catch(e){}
+  /* prototype options: size (fit width by default) and the flows panel for multi-flow prototypes */
+  var figOpts={mode:'fit-width',hide:false,flows:true};
+  try{var fo=JSON.parse(localStorage.getItem('figOpts3')||'{}');if(['actual','responsive','fit-width','contain'].indexOf(fo.mode)>-1)figOpts.mode=fo.mode;if(fo.flows===false)figOpts.flows=false;}catch(e){}
+  function hasFlows(u){try{return /show-proto-sidebar=1/.test(decodeURIComponent(u));}catch(e){return /show-proto-sidebar=1/.test(u);}}
   function fig(u){var proto=u,m=/figma\.com\/embed\?.*?[?&]url=([^&]+)/.exec(u);if(m)proto=decodeURIComponent(m[1]);
     try{var x=new URL(proto);x.hostname='www.figma.com';x.searchParams.delete('embed-host');x.searchParams.delete('embed_host');
       var open=x.toString(),e=new URL(open);e.hostname='embed.figma.com';e.searchParams.set('embed-host','share');e.searchParams.set('viewport-controls','true');
-      e.searchParams.set('scaling',figOpts.scale);e.searchParams.set('content-scaling','fixed');
-      if(figOpts.hide){e.searchParams.set('hide-ui','1');e.searchParams.set('footer','false');e.searchParams.set('show-proto-sidebar','0');}
-      else{e.searchParams.delete('hide-ui');e.searchParams.set('footer','true');}
+      var M=figOpts.mode;e.searchParams.set('scaling',M==='actual'?'min-zoom':M==='contain'?'contain':M==='responsive'?'scale-down':'fit-width');e.searchParams.set('content-scaling',M==='responsive'?'responsive':'fixed');
+      e.searchParams.set('footer',figOpts.hide?'false':'true');e.searchParams.set('show-proto-sidebar',(hasFlows(u)&&figOpts.flows&&!figOpts.hide)?'1':'0');
       return {embed:e.toString(),open:open};}catch(err){return {embed:u,open:u};}}
-  var fitBox=document.getElementById('cv-fit'),uiBtn=document.getElementById('cv-ui');
-  function syncFigUI(){[].forEach.call(fitBox.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',b.dataset.s===figOpts.scale?'true':'false');});
-    uiBtn.setAttribute('aria-pressed',figOpts.hide?'true':'false');uiBtn.textContent=figOpts.hide?'Show UI':'Hide UI';}
-  function refreshFrames(){try{localStorage.setItem('figOpts',JSON.stringify(figOpts));}catch(e){}syncFigUI();
-    [].forEach.call(document.querySelectorAll('#cv iframe.cv-frame'),function(f){if(f.dataset.src)f.src=fig(f.dataset.src).embed;});}
-  fitBox.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.dataset.s===figOpts.scale)return;figOpts.scale=b.dataset.s;refreshFrames();});
-  uiBtn.addEventListener('click',function(){figOpts.hide=!figOpts.hide;refreshFrames();});
-  function protoControls(on,u){fsBtn.hidden=!on;figLink.hidden=!on;fitBox.hidden=!on;uiBtn.hidden=!on;if(on){figLink.href=fig(u).open;syncFigUI();}}
+  var viewBox=document.getElementById('cv-view'),viewBtn=document.getElementById('cv-view-btn'),viewMenu=document.getElementById('cv-menu'),flowsBtn=document.getElementById('cv-flows');
+  function syncFig(){[].forEach.call(viewMenu.querySelectorAll('button'),function(b){b.setAttribute('aria-checked',b.dataset.m===figOpts.mode?'true':'false');});
+    var cur0=viewMenu.querySelector('[data-m="'+figOpts.mode+'"] svg');if(cur0)viewBtn.innerHTML=cur0.outerHTML;
+    flowsBtn.setAttribute('aria-pressed',figOpts.flows?'true':'false');flowsBtn.querySelector('span').textContent=figOpts.flows?'Hide flows':'Show flows';}
+  /* reload a prototype smoothly: the new copy loads invisibly on top, then fades in */
+  function swapFrame(f,done){if(!f||!f.parentNode||!f.dataset.src){if(done)done();return;}
+    if(f.__next&&f.__next.parentNode)f.__next.remove();          /* a newer change replaces any reload still loading */
+    var u=fig(f.dataset.src).embed,n=f.cloneNode(false);f.__next=n;n.src=u+'&r='+Date.now();
+    var host=f.parentNode;if(getComputedStyle(host).position==='static')host.style.position='relative';
+    n.style.cssText='position:absolute;left:'+f.offsetLeft+'px;top:'+f.offsetTop+'px;width:'+f.offsetWidth+'px;height:'+f.offsetHeight+'px;opacity:0;transition:opacity .35s ease;pointer-events:none;z-index:2';
+    host.appendChild(n);var finished=false;
+    function show(){if(finished||f.__next!==n)return;finished=true;n.style.opacity='1';
+      setTimeout(function(){if(f.__next!==n||!n.parentNode)return;f.__next=null;
+        if(f.parentNode){f.parentNode.insertBefore(n,f);f.remove();}n.style.cssText='';if(done)done();},380);}
+    n.addEventListener('load',function(){setTimeout(show,900);});setTimeout(show,8000);}
+  function applyFig(){try{localStorage.setItem('figOpts3',JSON.stringify(figOpts));}catch(e){}syncFig();var v=visibleFrame();
+    [].forEach.call(document.querySelectorAll('#cv iframe.cv-frame'),function(f){if(!f.dataset.src)return;if(f===v)swapFrame(f);else f.src=fig(f.dataset.src).embed;});}
+  function menuOpen(o){viewMenu.hidden=!o;viewBtn.setAttribute('aria-expanded',o?'true':'false');}
+  viewBtn.addEventListener('click',function(e){e.stopPropagation();menuOpen(viewMenu.hidden);});
+  viewMenu.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.m===figOpts.mode){menuOpen(false);return;}figOpts.mode=b.dataset.m;
+    menuOpen(false);applyFig();});
+  document.addEventListener('click',function(e){if(!viewMenu.hidden&&!viewBox.contains(e.target))menuOpen(false);});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&!viewMenu.hidden){menuOpen(false);e.stopPropagation();}},true);
+  flowsBtn.addEventListener('click',function(){figOpts.flows=!figOpts.flows;applyFig();});
+  var _apply=applyFig;applyFig=function(){_apply();var v=visibleFrame();flowsBtn.hidden=!(v&&v.dataset.src&&hasFlows(v.dataset.src)&&!figOpts.hide);};
+  function protoControls(on,u){fsBtn.hidden=!on;figLink.hidden=!on;viewBox.hidden=!on;if(!on)menuOpen(false);flowsBtn.hidden=!(on&&hasFlows(u)&&!figOpts.hide);if(on){figLink.href=fig(u).open;syncFig();}}
   function visibleFrame(){var f=body.querySelectorAll('iframe');for(var i=0;i<f.length;i++)if(!f[i].hidden&&f[i].offsetParent)return f[i];return null;}
   function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement;}
   fsBtn.addEventListener('click',function(){
     if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
-    var t=(cur&&cur.pages&&mode==='case')?cv.querySelector('.cv-panel'):visibleFrame();if(!t)return;
+    var vf=visibleFrame(),t=(cur&&cur.pages&&mode==='case')?cv.querySelector('.cv-panel'):(vf&&vf.parentNode);if(!t)return;
+    if(vf&&t===vf.parentNode)t.classList.add('cv-stage');
     var fallback=function(){if(!figLink.hidden)window.open(figLink.href,'_blank','noopener');};
     var r=t.requestFullscreen||t.webkitRequestFullscreen;if(!r){fallback();return;}
     try{var q=r.call(t);if(q&&q.catch)q.catch(fallback);}catch(e){fallback();}
   });
   function fsLabel(){var on=!!fsEl();fsBtn.querySelector('span').textContent=on?'Exit full screen':'Full screen';fsBtn.title=on?'Exit full screen':'Full screen';}
+  /* in full screen the prototype brings a small floating set of icons; they go back to the top bar on exit */
+  var floatBar=document.createElement('div');floatBar.className='cv-float';
+  var fsExit=document.createElement('button');fsExit.type='button';fsExit.className='cv-ext cv-fs-exit';fsExit.setAttribute('aria-label','Exit full screen');
+  fsExit.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+  fsExit.addEventListener('click',function(){(document.exitFullscreen||document.webkitExitFullscreen).call(document);});
+  var homeSpot=document.createComment('controls');viewBox.parentNode.insertBefore(homeSpot,viewBox);
+  function fsMove(){var el=fsEl();
+    if(el&&el.classList.contains('cv-stage')){floatBar.appendChild(flowsBtn);floatBar.appendChild(viewBox);floatBar.appendChild(fsExit);el.appendChild(floatBar);}
+    else{if(floatBar.parentNode){homeSpot.parentNode.insertBefore(viewBox,homeSpot.nextSibling);homeSpot.parentNode.insertBefore(flowsBtn,viewBox);floatBar.remove();}
+      [].forEach.call(document.querySelectorAll('.cv-stage'),function(x){if(x!==el)x.classList.remove('cv-stage');});}
+    menuOpen(false);}
+  document.addEventListener('fullscreenchange',fsMove);document.addEventListener('webkitfullscreenchange',fsMove);
   document.addEventListener('fullscreenchange',fsLabel);document.addEventListener('webkitfullscreenchange',fsLabel);
   function frame(src,t){var f=document.createElement('iframe');f.className='cv-frame';f.dataset.src=src;f.src=fig(src).embed;f.title=t;f.allowFullscreen=true;f.setAttribute('allow','fullscreen; clipboard-write');return f;}
 
@@ -726,7 +792,7 @@ document.querySelectorAll('.copy').forEach(function(b){
     idx.innerHTML='';btns=[];note.textContent='Interactive Figma prototype. Click inside it to explore.';
     var frames=protoEl.querySelectorAll('iframe');
     cur.p.forEach(function(u,i){var b=item(i+1,(cur.pl&&cur.pl[i])||'Interactive Prototype',function(){
-      frames.forEach(function(f,k){f.hidden=k!==i;});protoControls(true,cur.p[i]);btns.forEach(function(x,k){x.setAttribute('aria-current',k===i?'true':'false');});});
+      [].forEach.call(protoEl.querySelectorAll('iframe.cv-frame'),function(f,k){f.hidden=k!==i;});protoControls(true,cur.p[i]);btns.forEach(function(x,k){x.setAttribute('aria-current',k===i?'true':'false');});});
       b.setAttribute('aria-current',i===0?'true':'false');btns.push(b);});
   }
   function setMode(m){
