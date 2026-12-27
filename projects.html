@@ -295,6 +295,16 @@ html.cv-open{overflow:hidden}
 .cv-page{border-radius:10px;overflow:hidden;background:var(--band);box-shadow:var(--shadow)}
 .cv-page img{display:block;width:100%;height:100%;object-fit:cover}
 .cv-img.loading::after{content:"Loading case study…";position:absolute;top:24px;left:50%;transform:translateX(-50%);font-size:14px;color:var(--muted)}
+
+/* prototype size switch and Figma UI toggle */
+.cv-fit{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.cv-fit[hidden],.cv-ui[hidden]{display:none!important}
+.cv-fit button{height:30px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:var(--muted);font:500 13px var(--body);cursor:pointer;white-space:nowrap;transition:background-color .2s,color .2s}
+.cv-fit button:hover{color:var(--ink)}
+.cv-fit button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.cv-ui{cursor:pointer;font:500 14px var(--body);white-space:nowrap}
+.cv-ui[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media (max-width:700px){.cv-fit button{padding:0 8px;font-size:12px}}
 .cv-frame{width:100%;height:100%;min-height:520px;border:0;border-radius:12px;background:var(--band)}
 .cv-body.is-frame{padding:clamp(8px,1.4vw,18px);display:flex}
 .cv-foot{max-width:1000px;margin:28px auto 8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:14px}
@@ -571,6 +581,8 @@ main#top{padding-top:76px}
       <div class="t"><h2 id="cv-title">Case study</h2><div class="tg" id="cv-tag"></div></div>
       <div class="acts">
         <button class="cv-ext cv-fs" type="button" id="cv-fs" hidden title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg><span>Full screen</span></button>
+        <div class="cv-fit" id="cv-fit" role="group" aria-label="Prototype size" hidden><button type="button" data-s="contain" title="Fit the whole screen in the window">Fit screen</button><button type="button" data-s="scale-down-width" title="Fit the width, scroll for the rest">Fit width</button><button type="button" data-s="min-zoom" title="Show at actual size">100%</button></div>
+        <button class="cv-ext cv-ui" type="button" id="cv-ui" aria-pressed="false" hidden title="Hide Figma's toolbar and footer">Hide UI</button>
         <a class="cv-ext cv-fig" id="cv-fig" href="#" target="_blank" rel="noopener" hidden title="Open in Figma"><span>Open in Figma</span> ↗</a>
         <a class="cv-ext cv-app" id="cv-app" href="#" target="_blank" rel="noopener" hidden>Try the app ↗</a>
         <button class="cv-ext cv-toggle" type="button" id="cv-toggle" hidden>View prototype</button>
@@ -617,11 +629,24 @@ main#top{padding-top:76px}
   function setScroll(v){body.style.scrollBehavior='auto';body.scrollTop=v;body.style.scrollBehavior='';}
   function item(n,label,fn){var b=document.createElement('button');b.type='button';b.innerHTML='<b>'+pad(n)+'</b><span></span>';b.lastChild.textContent=label;if(fn)b.addEventListener('click',fn);var li=document.createElement('li');li.appendChild(b);idx.appendChild(li);return b;}
   /* Figma links: an embed that keeps Figma's own toolbar, and the full prototype for "Open in Figma" */
+  /* prototype size and Figma UI, chosen by the visitor and remembered */
+  var figOpts={scale:'contain',hide:false};
+  try{var fo=JSON.parse(localStorage.getItem('figOpts')||'{}');if(fo.scale)figOpts.scale=fo.scale;figOpts.hide=!!fo.hide;}catch(e){}
   function fig(u){var proto=u,m=/figma\.com\/embed\?.*?[?&]url=([^&]+)/.exec(u);if(m)proto=decodeURIComponent(m[1]);
     try{var x=new URL(proto);x.hostname='www.figma.com';x.searchParams.delete('embed-host');x.searchParams.delete('embed_host');
-      var open=x.toString(),e=new URL(open);e.hostname='embed.figma.com';e.searchParams.set('embed-host','share');e.searchParams.set('footer','true');e.searchParams.set('viewport-controls','true');
+      var open=x.toString(),e=new URL(open);e.hostname='embed.figma.com';e.searchParams.set('embed-host','share');e.searchParams.set('viewport-controls','true');
+      e.searchParams.set('scaling',figOpts.scale);e.searchParams.set('content-scaling','fixed');
+      if(figOpts.hide){e.searchParams.set('hide-ui','1');e.searchParams.set('footer','false');e.searchParams.set('show-proto-sidebar','0');}
+      else{e.searchParams.delete('hide-ui');e.searchParams.set('footer','true');}
       return {embed:e.toString(),open:open};}catch(err){return {embed:u,open:u};}}
-  function protoControls(on,u){fsBtn.hidden=!on;figLink.hidden=!on;if(on)figLink.href=fig(u).open;}
+  var fitBox=document.getElementById('cv-fit'),uiBtn=document.getElementById('cv-ui');
+  function syncFigUI(){[].forEach.call(fitBox.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',b.dataset.s===figOpts.scale?'true':'false');});
+    uiBtn.setAttribute('aria-pressed',figOpts.hide?'true':'false');uiBtn.textContent=figOpts.hide?'Show UI':'Hide UI';}
+  function refreshFrames(){try{localStorage.setItem('figOpts',JSON.stringify(figOpts));}catch(e){}syncFigUI();
+    [].forEach.call(document.querySelectorAll('#cv iframe.cv-frame'),function(f){if(f.dataset.src)f.src=fig(f.dataset.src).embed;});}
+  fitBox.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.dataset.s===figOpts.scale)return;figOpts.scale=b.dataset.s;refreshFrames();});
+  uiBtn.addEventListener('click',function(){figOpts.hide=!figOpts.hide;refreshFrames();});
+  function protoControls(on,u){fsBtn.hidden=!on;figLink.hidden=!on;fitBox.hidden=!on;uiBtn.hidden=!on;if(on){figLink.href=fig(u).open;syncFigUI();}}
   function visibleFrame(){var f=body.querySelectorAll('iframe');for(var i=0;i<f.length;i++)if(!f[i].hidden&&f[i].offsetParent)return f[i];return null;}
   function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement;}
   fsBtn.addEventListener('click',function(){
@@ -633,7 +658,7 @@ main#top{padding-top:76px}
   });
   function fsLabel(){var on=!!fsEl();fsBtn.querySelector('span').textContent=on?'Exit full screen':'Full screen';fsBtn.title=on?'Exit full screen':'Full screen';}
   document.addEventListener('fullscreenchange',fsLabel);document.addEventListener('webkitfullscreenchange',fsLabel);
-  function frame(src,t){var f=document.createElement('iframe');f.className='cv-frame';f.src=fig(src).embed;f.title=t;f.allowFullscreen=true;f.setAttribute('allow','fullscreen; clipboard-write');return f;}
+  function frame(src,t){var f=document.createElement('iframe');f.className='cv-frame';f.dataset.src=src;f.src=fig(src).embed;f.title=t;f.allowFullscreen=true;f.setAttribute('allow','fullscreen; clipboard-write');return f;}
 
   function caseIndex(){
     idx.innerHTML='';btns=[];note.textContent=cur.s.length>1?'Jump to any part of the case study.':'';
